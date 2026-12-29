@@ -50,7 +50,12 @@ if [ -n "$ALAN_ADI" ]; then
   systemctl enable -q caddy; systemctl restart caddy
   # Çalışır görünmesi yetmez: 443 gerçekten dinleniyor mu
   DINLIYOR=; for _ in $(seq 15); do if (exec 3<>/dev/tcp/127.0.0.1/443) 2>/dev/null; then DINLIYOR=1; break; fi; sleep 1; done
-  if [ -z "$DINLIYOR" ]; then echo "HTTPS açılmadı: Caddy 443 numaralı kapıyı dinlemiyor. Neden: journalctl -u caddy -n 50"; exit 1; fi
+  if [ -z "$DINLIYOR" ]; then
+    echo "HTTPS açılmadı: Caddy 443 numaralı kapıyı dinlemiyor. Ayrıntı: journalctl -u caddy -n 50"
+    TUTAN=$(ss -Htanp '( sport = :80 or sport = :443 )' 2>/dev/null || true)
+    if [ -n "$TUTAN" ]; then printf '80 ya da 443 numaralı kapıyı başka bir program kullanıyor (çoğunlukla apache2 ya da nginx):\n%s\nOnu durdurup yeniden çalıştır ya da nginx kullanacaksan deploy/nginx.conf dosyasına bak.\n' "$TUTAN"; fi
+    exit 1
+  fi
 fi
 
 for _ in $(seq 20); do curl -fs http://127.0.0.1:3000/api/info >/dev/null && break; sleep 1; done

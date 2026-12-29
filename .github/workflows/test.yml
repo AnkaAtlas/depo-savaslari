@@ -36,24 +36,28 @@ jobs:
       - uses: actions/checkout@v4
       - name: kur.sh iki kez (kurulum ve güncelleme)
         run: |
-          sudo ALAN_ADI=localhost GIRIS_SIFRESI="iki kelime" bash deploy/kur.sh
+          # GitHub'ın bazı makinelerinde 443'ü kendi vekili tutar (outbound-proxy): orada alan adsız kurulum denenir
+          ALAN=localhost; ADRES=https://localhost
+          if [ -n "$(sudo ss -Hltn '( sport = :443 )')" ]; then ALAN=; ADRES=http://localhost:3000; echo "::warning::443 dolu, HTTPS denenmedi"; sudo ss -Hltnp '( sport = :443 )'; fi
+          echo "ADRES=$ADRES" >> "$GITHUB_ENV"
+          sudo ALAN_ADI=$ALAN GIRIS_SIFRESI="iki kelime" bash deploy/kur.sh
           sudo sha256sum /etc/depo-savaslari.env > /tmp/once
-          sudo ALAN_ADI=localhost bash deploy/kur.sh
+          sudo ALAN_ADI=$ALAN bash deploy/kur.sh
           sudo sha256sum -c /tmp/once
       - run: sudo journalctl -u depo-savaslari --no-pager | tail -20
         if: always()
       - name: Caddy durumu
-        if: always()
+        if: always() && env.ADRES == 'https://localhost'
         run: |
           command -v caddy; caddy version; apt-cache policy caddy | head -4
           ls -l /etc/caddy; cat /etc/caddy/Caddyfile
           systemctl cat caddy --no-pager; sudo ss -ltnp
           sudo journalctl -u caddy --no-pager | tail -40
-      - name: HTTPS vekilden erişim, kayıt ve yedek
+      - name: Dışarıdan erişim, kayıt ve yedek
         run: |
-          curl -fsSk --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/info | tee /tmp/bilgi; echo
+          curl -fsSk --retry 10 --retry-delay 2 --retry-all-errors "$ADRES/api/info" | tee /tmp/bilgi; echo
           grep -q '"sifreli":true' /tmp/bilgi
-          grep -c reverse_proxy /etc/caddy/Caddyfile | grep -qx 1
+          [ "$ADRES" != https://localhost ] || grep -c reverse_proxy /etc/caddy/Caddyfile | grep -qx 1
           sudo systemctl stop depo-savaslari
           sudo test -s /var/lib/depo-savaslari/save.json
           sudo /etc/cron.daily/depo-savaslari && sudo ls /var/backups/depo-savaslari
