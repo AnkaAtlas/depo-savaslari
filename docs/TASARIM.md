@@ -24,7 +24,8 @@ kilitli depolar alır, çıkan eşyaları kendi dükkanlarında satar, dükkanla
 
 ## Zaman
 1 oyun saati = 50 sn gerçek. 00:00-07:00 arası 4 kat hızlı akar. Tam gün yaklaşık 15,6 dk.
-Aynı anda birden çok depoya teklif verilebilir; ayrılan para toplanır.
+Teklif yalnız deponun önünde dururken verilir (`layout.js: depoOnunde`), uzaktan verilemez. Yürüyerek birden çok depoya
+teklif verilebilir; ayrılan para toplanır.
 
 ## Ekonomi
 Başlangıç: 2.500 TL, saygınlık 100/1000. Eşya değeri = taban x durum x gizli çarpan x günün modası.

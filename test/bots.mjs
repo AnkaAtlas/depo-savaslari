@@ -34,7 +34,7 @@ async function bot(i, until) {
   async function tryBid(a) {
     if (thinking || a.bid?.by.id === s.me.id) return; thinking = true; await sleep(rnd(200, 2500)); thinking = false;
     const now = s.lanes?.[a.tier]; if (now?.phase !== 'bidding' || now.bid?.by.id === s.me.id) return; const amount = nextMinBid(now);
-    if (amount <= Math.min(s.me.money, 420 * now.count) && pos[0] > 54) { stat.bids++; await l.req('bid', { amount, tier: now.tier }); }
+    if (amount <= Math.min(s.me.money, 420 * now.count) && pos[0] > 54) { const y = await l.req('travel', { to: 'depo:' + now.tier }); if (!y.ok) return; pos = [...y.pos]; target = null; stat.bids++; await l.req('bid', { amount, tier: now.tier }); }
   }
   const name = `${PREFIX} ${i + 1}`, r = await l.req('hello', { name, pin: '1111', look: lookFromSeed(i + 1), v: 1 }); if (!r.ok) { console.error(name, r.err); l.done = true; l.ws.close(); return; }
   await sleep(50); const t = await l.req('travel', { to: i % 3 === 2 ? 'shop:' + s.me.shopId : 'depo' }); if (t.ok) pos = [...t.pos];

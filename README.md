@@ -3,23 +3,18 @@
 Tarayıcıda çalışan, yerel ağdan ya da internetten 1-16 kişinin oynadığı 3D oyun. Kilitli depoları açık arttırmayla al,
 çıkanları dükkanında sat, dükkanını büyüt.
 
-## Başlatma
+## Kendi bilgisayarında çalıştırma
 
-Gerekli olan: Node.js 20 ya da üstü. İlk seferde bir kez:
+1. [Node.js](https://nodejs.org) kur (20 ya da üstü, LTS olanı seç).
+2. Bu sayfada **Code > Download ZIP** ile oyunu indir, klasöre çıkar.
+3. **Windows:** `BASLAT.bat` dosyasına çift tıkla. **Linux / Mac:** klasörde `bash baslat.sh` yaz.
 
-```powershell
-npm install
-```
+İlk açılışta gerekenler kendiliğinden iner (yalnız o zaman internet gerekir), sonra oyun tarayıcıda açılır. Kayıtlar kendi
+bilgisayarındaki `data/` klasöründe durur; indirilen oyun boş başlar, içinde kimsenin hesabı ya da ilerlemesi yoktur.
 
-Her oynayışta:
+Elle başlatmak için: ilk seferde `npm install`, sonra her oynayışta `npm start`, adres `http://localhost:3000`.
 
-```powershell
-npm start
-```
-
-Windows'ta `BASLAT.bat` dosyasına çift tıklamak da aynı işi yapar.
-
-`BASLAT.bat` oyunu tarayıcıda da açar. Oyun bitene kadar açılan siyah pencereyi kapatma: kapanırsa kimse bağlanamaz.
+Oyun bitene kadar açılan siyah pencereyi kapatma: kapanırsa kimse bağlanamaz.
 Sunucu çökerse kendini yeniden açar; nedeni `data/sunucu.log` dosyasına yazılır.
 
 3000 numaralı kapıyı başka bir program kullanıyorsa oyun kendine uygun adresi bulur ve onu açar. Oyun zaten açıksa ikinci
@@ -50,7 +45,7 @@ Oyunda **F2** ya da tarayıcıda `/admin`. Parola ilk açılışta üretilir, he
 
 - **J** seni depolara götürür. Tabletteki **Mezat Takvimi** dört bloğun şu anki durumunu gösterir.
 - Mezatta yalnız oyuncular yarışır.
-- Depolar üç sınıftır: 1-5 **ucuz**, 6-10 **orta**, 11-15 **pahalı**; her beşlinin kendi mezatçısı var. Aynı anda birden çok depoya teklif verilebilir. İki günde bir (2., 4., 6. gün...) saat 21.00'de **VIP depo** açılır. Üç blokta birer depo aynı anda açılır; üçü de bitince 20 saniye sonra yenileri gelir.
+- Depolar üç sınıftır: 1-5 **ucuz**, 6-10 **orta**, 11-15 **pahalı**; her beşlinin kendi mezatçısı var. Teklif yalnız önünde durduğun depoya verilir; uzaktan verilemez. Yürüyerek öteki depolara da teklif verebilirsin. İki günde bir (2., 4., 6. gün...) saat 21.00'de **VIP depo** açılır. Üç blokta birer depo aynı anda açılır; üçü de bitince 20 saniye sonra yenileri gelir.
 - Tabletteki **Raf İşçisi**, oyun günü başına 200 TL'ye stoktaki eşyayı raflara dizer ve fiyatını yazar.
 - Pazarın güneyindeki **Eğlence Bölgesi**: içine girilen **Kumarhane** (masaya **E** ile oturulur, yalnız oyun parası), ışıklı **VIP Alanı**, **Çatışma Alanı** (yalnız hasarı açan iki oyuncu birbirini eler, **H**) ve **Poligon**. Ateş: sol tık ya da **F**.
 - VIP depodan yalnız oradan çıkan eşyalar ve **Altın Sultan** arabası gelebilir; değerli parçaların yüzde kaçının sahte olduğu kapının üstünde yazar.
@@ -87,7 +82,7 @@ Arabada tuşlar: **W S** gaz ve fren, **A D** direksiyon, **Boşluk** el freni, 
 
 ## Arsa ve işletmeler
 
-Çarşının güneyindeki **Yeni Mahalle**'de 26 arsa satılık. Kişi başına en çok 6 arsa alınır.
+Çarşının güneyindeki **Yeni Mahalle**'de 26 arsa satılık. Kişi başına en çok 5 arsa alınır.
 
 - **Arsa:** küçük, orta ve büyük boy var. Tabletteki **Arsa** ekranından ya da arsanın önünde **E** ile alınır. Satınca parasının %80'i döner.
 - **İşletmeler:** simit fırınından fabrikaya 12 tür. Küçük işletme büyük arsaya da kurulur. Bina arsada yükselir, tabelasına adını sen yazarsın.

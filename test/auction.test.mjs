@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld } from './harness.mjs';
+import { createWorld, onune } from './harness.mjs';
 import { nextMinBid, invCap } from '../shared/economy.js';
 import { AUCTION, VIP, nextVip } from '../shared/constants.js';
-import { UNITS, unitTier } from '../shared/layout.js';
+import { UNITS, depoOnunde, unitTier, unitToWorld } from '../shared/layout.js';
 import { openAuction } from '../server/auction.js';
 import { ITEM_BY_ID } from '../shared/catalog.js';
 
@@ -19,14 +19,14 @@ test('turlar: üç blokta birer depo aynı anda açılır, üçü de bitince 20 
 
 test('aynı anda iki depoya teklif: ayrılan para toplanır, birini kaybedince yalnız o iade olur', async () => {
   const w = createWorld({ seed: 3 }), a = await w.join('Ali'), b = await w.join('Banu'); a.p.money = 3000; b.p.money = 9000; for (const c of [a, b]) await c.ok('travel', { to: 'depo' }); openAuction(w.g, 'normal', 0); openAuction(w.g, 'normal', 1); w.until(() => w.g.lanes[1].phase === 'bidding');
-  await a.ok('bid', { amount: 1000, tier: 0 }); await a.ok('bid', { amount: 1500, tier: 1 }); assert.equal(a.p.reserved, 2500); await b.ok('bid', { amount: 1100, tier: 0 }); assert.equal(a.p.reserved, 1500); assert.match(await a.err('bid', { amount: 1600, tier: 0 }), /öteki depo/); for (const tier of [-1, 4, 'x']) await a.err('bid', { amount: 5000, tier });
+  const [x, y] = w.g.lanes; onune(a, x); await a.ok('bid', { amount: 1000, tier: 0 }); assert.match(await a.err('bid', { amount: 1500, tier: 1 }), /önünde durmalısın/, 'öteki depo uzakta'); onune(a, y); await a.ok('bid', { amount: 1500, tier: 1 }); assert.equal(a.p.reserved, 2500); onune(b, x); await b.ok('bid', { amount: 1100, tier: 0 }); assert.equal(a.p.reserved, 1500); assert.match(await a.err('bid', { amount: 1600, tier: 0 }), /önünde/); onune(a, x); assert.match(await a.err('bid', { amount: 1600, tier: 0 }), /öteki depo/); for (const tier of [-1, 4, 'x']) await a.err('bid', { amount: 5000, tier });
   w.until(() => !w.g.auction); assert.equal(a.p.money, 1500); assert.equal(b.p.money, 7900); assert.equal(a.p.reserved, 0); assert.equal(b.p.reserved, 0);
 });
 
 test('teklif: rezerv, geçilince iade, kazanınca ödeme ve ganimet', async () => {
   const w = createWorld({ seed: 4 }), a = await w.join('Ali'), b = await w.join('Banu'); a.p.money = b.p.money = 5000;
   const auc = toBidding(w);
-  assert.match(await a.err('bid', { amount: auc.startPrice }), /avlu/);
+  assert.match(await a.err('bid', { amount: auc.startPrice }), /önünde durmalısın/); a.p.p = [58, 0, 0]; assert.match(await a.err('bid', { amount: auc.startPrice }), /önünde durmalısın/, 'avluda olmak yetmez');
   await a.ok('travel', { to: 'depo' }); await b.ok('travel', { to: 'depo' });
   assert.match(await a.err('bid', { amount: auc.startPrice - 1 }), /en az/); assert.match(await a.err('bid', { amount: 5001 }), /yetmiyor/);
   await a.ok('bid', { amount: 4800 });
@@ -46,7 +46,7 @@ test('teklif: rezerv, geçilince iade, kazanınca ödeme ve ganimet', async () =
 test('her teklif sayacı 8 / 6 / 4,5 sn yapar, toplam 90 sn aşılmaz', async () => {
   const w = createWorld({ seed: 5 }), a = await w.join('Ali'), b = await w.join('Banu'); a.p.money = b.p.money = 1e6;
   await a.ok('travel', { to: 'depo' }); await b.ok('travel', { to: 'depo' });
-  const auc = toBidding(w), t0 = w.clock.t;
+  const auc = toBidding(w), t0 = w.clock.t; onune(a, auc); onune(b, auc);
   for (let i = 1; auc.phase === 'bidding'; i++) {
     await (i % 2 ? a : b).ok('bid', { amount: nextMinBid(auc) });
     const left = auc.endsAt - w.clock.t; if (w.clock.t - t0 < 75000) assert.equal(left, i < 6 ? 8000 : i < 12 ? 6000 : 4500);
@@ -59,7 +59,7 @@ test('yapay alıcı yok: oyuncu vermezse teklif gelmez, verirse rakipsiz başlan
   const w = createWorld({ seed: 6 }), c = await w.join('Ali');
   for (let i = 0; i < 10; i++) { const a = toBidding(w); w.until(() => a.phase === 'sold' || a.phase === 'unsold'); assert.equal(a.phase, 'unsold'); assert.equal(a.bidCount, 0); assert.equal(a.result, null); w.until(() => !w.g.auction); }
   assert.deepEqual([...new Set(c.all('say').map((m) => m.who))], ['auctioneer']); assert.ok(c.all('say').every((m) => !/[{}]|undefined/.test(m.text))); c.p.money = 5000; await c.ok('travel', { to: 'depo' });
-  const a = toBidding(w); await c.ok('bid', { amount: a.startPrice }); w.until(() => a.phase === 'sold'); assert.equal(c.p.money, 5000 - a.startPrice); assert.ok(c.all('say').some((m) => /sattım/i.test(m.text)));
+  const a = toBidding(w); onune(c, a); await c.ok('bid', { amount: a.startPrice }); w.until(() => a.phase === 'sold'); assert.equal(c.p.money, 5000 - a.startPrice); assert.ok(c.all('say').some((m) => /sattım/i.test(m.text)));
 });
 
 test('örtülü eşyanın kimliği mezat boyunca hiçbir mesajla sızmaz', async () => {
@@ -84,7 +84,7 @@ test('kopan oyuncu kazanırsa yine alır, taşma kaybolmaz ama alım/indirme eng
   const w = createWorld({ seed: 10 }), a = await w.join('Ali'), adm = await w.admin(); a.p.money = 9000;
   await a.ok('travel', { to: 'depo' }); await adm.ok('admin.do', { op: 'give', id: a.id, def: 'komodin', cond: 80, count: invCap(a.p.upgrades) });
   await a.ok('place', { uid: a.p.inv[0].uid, slot: 0, price: 100 });
-  const auc = toBidding(w); await a.ok('bid', { amount: 900 });
+  const auc = toBidding(w); onune(a, auc); await a.ok('bid', { amount: 900 });
   assert.match(a.last('toast').text, /taşacak/); a.disconnect(); w.until(() => auc.phase === 'sold');
   assert.equal(a.p.money, 8100); assert.equal(a.p.inv.length, invCap(a.p.upgrades) - 1 + auc.items.length);
   const again = w.client(); await again.ok('hello', { token: a.token }); assert.equal(again.last('welcome').me.inv.length, a.p.inv.length);
@@ -93,7 +93,7 @@ test('kopan oyuncu kazanırsa yine alır, taşma kaybolmaz ama alım/indirme eng
 
 test('lider hesap silinirse teklif düşer, arttırma sürer', async () => {
   const w = createWorld({ seed: 12 }), a = await w.join('Ali'), adm = await w.admin(); await a.ok('travel', { to: 'depo' });
-  const auc = toBidding(w); await a.ok('bid', { amount: 900 }); await adm.ok('admin.do', { op: 'delete', id: a.id });
+  const auc = toBidding(w); onune(a, auc); await a.ok('bid', { amount: 900 }); await adm.ok('admin.do', { op: 'delete', id: a.id });
   assert.equal(auc.bid, null); assert.equal(a.closed, 4001); w.until(() => auc.phase === 'unsold');
 });
 
@@ -108,4 +108,12 @@ test('VIP depo çift günlerin 21.00\'inde açılır; sahte oranı doğrudur, iy
 test('VIP arabası kazanana gider; galeride satılmaz, galeriye verilmez, denenmez', async () => {
   const w = createWorld({ seed: 16 }), a = await w.join('Ali'); a.p.money = 1e7; await a.ok('travel', { to: 'depo:3' }); for (const op of ['car.buy', 'car.test']) await a.err(op, { model: 'sultan', color: 0 }); let x; do { w.g.lanes[3] = null; x = openAuction(w.g, 'normal', 3); } while (!x.araba);
   w.until(() => x.phase === 'bidding'); await a.ok('bid', { amount: x.startPrice }); w.until(() => x.phase === 'sold'); const c = a.p.cars[0]; assert.equal(c.model, 'sultan'); assert.match(await a.err('car.sell', { id: c.id }), /biçemiyor/);
+});
+
+test('her deponun önü kendine ait: bütün geliş noktaları içeride, karşı ve yan blok dışarıda', () => {
+  UNITS.forEach((u, i) => {
+    for (const x of [-2.8, 0, 2.8]) for (const z of [0, 5, 9.6]) { const p = unitToWorld(i, [x, 0, z]); assert.ok(depoOnunde(i, p[0], p[2])); }
+    for (const l of [[0, 0, -4], [0, 0, 14], [9, 0, 5]]) { const p = unitToWorld(i, l); assert.ok(!depoOnunde(i, p[0], p[2], 1), `${i} ${l}`); }
+    UNITS.forEach((_, j) => { if (j !== i) { const p = unitToWorld(j, [0, 0, 5]); assert.ok(!depoOnunde(i, p[0], p[2], 1)); } });
+  });
 });

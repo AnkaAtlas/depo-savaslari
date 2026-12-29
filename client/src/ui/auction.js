@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { fmtMoney, secs, sinifAdi, bidOptions, defOf, rarityOf, condText, estText, estRange, signed } from './format.js';
 import { bidResetMs, AUCTION, DEPO_SINIF, VIP } from '../../../shared/constants.js';
 import { roundPrice } from '../../../shared/economy.js';
+import { depoOnunde } from '../../../shared/layout.js';
 
 export function createAuction(ctx) {
   const { store, net, root } = ctx; let busy = false, custom = false, total = 1, lastKey = '', lastTick = 0, sozAt = 0;
@@ -22,20 +23,23 @@ export function createAuction(ctx) {
 
   const mine = (a) => a?.bid?.by.kind === 'player' && a.bid.by.id === store.me?.id;
   const inYard = () => ctx.zone === 'depo';
+  // Uzaktan teklif yok: yalnız önünde durulan depo
+  const onunde = (a) => { const p = store.players.get(store.me?.id)?.p; return !!a && !!p && depoOnunde(a.unit, p[0], p[2]); };
+  const gitDe = (a) => `Teklif vermek için Depo ${a.unit + 1} önüne git.`; let yerinde = false;
   async function bid(amount) {
     const a = store.auction; if (busy || !a) return false; if (a.phase !== 'bidding') { ctx.toast('info', 'Teklifler henüz açılmadı.'); return false; }
-    if (!inYard()) { ctx.toast('info', 'Teklif vermek için depolarda ol.'); return false; } if (mine(a)) { ctx.toast('info', 'En yüksek teklif zaten senin.'); return false; }
+    if (!onunde(a)) { ctx.toast('info', gitDe(a)); return false; } if (mine(a)) { ctx.toast('info', 'En yüksek teklif zaten senin.'); return false; }
     if (amount > ctx.free()) { ctx.toast('bad', `Paran yetmiyor: ${fmtMoney(amount - ctx.free())} eksik.`); ctx.audio.play('error'); return false; }
     busy = true; draw(); const r = await ctx.act('bid', { amount, tier: a.tier }); busy = false; draw(); if (r) { ctx.tasks?.done('teklif'); ctx.bus.emit('emote', { e: 'bid' }); } return !!r;
   }
   const bidAt = (i) => { const a = store.auction; if (a) bid(bidOptions(a)[i]); };
-  function openCustom() { const a = store.auction; if (el.hidden || !a || a.phase !== 'bidding') return; custom = true; giris.value = bidOptions(a)[0]; ctx.focus.set('teklif', true); draw(); giris.focus(); giris.select(); }
+  function openCustom() { const a = store.auction; if (el.hidden || !a || a.phase !== 'bidding') return; if (!onunde(a)) return void ctx.toast('info', gitDe(a)); custom = true; giris.value = bidOptions(a)[0]; ctx.focus.set('teklif', true); draw(); giris.focus(); giris.select(); }
   function join() { const a = store.auction; if (!a) return; if (a.phase === 'preview') ctx.toast('info', `Teklifler ${secs(a.endsAt - net.serverNow())} sn sonra açılır. Kapıdan içeri bak.`); else if (a.phase === 'bidding') { if (mine(a)) ctx.toast('info', 'En yüksek teklif zaten senin.'); else openCustom(); } }
   function closeCustom() { if (!custom) return; custom = false; giris.blur(); draw(); ctx.focus.set('teklif', false); }
 
   function draw() {
     const a = store.auction; const on = !!a && inYard() && store.ready; show(el, on); if (!on) { if (custom) closeCustom(); return; }
-    const me = mine(a); const amount = a.bid?.amount ?? a.startPrice; const open = a.phase === 'bidding';
+    const me = mine(a), yer = yerinde = onunde(a); if (custom && !yer) closeCustom(); const amount = a.bid?.amount ?? a.startPrice; const open = a.phase === 'bidding';
     setText(ad, `Depo ${a.unit + 1}, ${a.tier === 3 ? 'VIP' : DEPO_SINIF[a.tier].ad.toLocaleLowerCase('tr')}`); setText(adet, `${a.kind === 'gece' ? 'Gece mezadı, ' : ''}${a.count} eşya`); setText(ipucu, a.tier === 3 ? `Sahtelik oranı %${a.sahte}${a.araba ? '. İçinde özel araba var!' : ''}` : a.hint);
     const past = a.history.slice(-3, -1).reverse(); keyed(gecmis, past, (x) => x.name + x.amount, (x) => h('span', null, `${fmtMoney(x.amount)} ${x.name}`)); show(gecmis, past.length);
     setText(tutar, a.phase === 'unsold' ? 'Satılmadı' : fmtMoney(a.phase === 'sold' && a.result ? a.result.amount : amount));
@@ -43,9 +47,9 @@ export function createAuction(ctx) {
     setText(kim, a.phase === 'sold' ? (won ? 'Depo senin!' : `${a.result?.name} aldı`) : a.phase === 'unsold' ? 'Alıcı çıkmadı' : a.bid ? (me ? 'Teklif sende' : a.bid.by.name) : 'Başlangıç fiyatı');
     cls(kart, 'bende', me || won);
     const o = bidOptions(a); const money = ctx.free(); const poor = open && !me && money < o[0];
-    ['', '', ''].forEach((_, i) => { setText(btns[i].y, i ? fmtMoney(o[i]) : `${fmtMoney(o[0])} ver`); btns[i].disabled = busy || !open || me || money < o[i]; show(btns[i], open || i === 0 ? a.phase === 'bidding' && !custom : false); });
-    show(ozelAc, open && !custom && !me && !poor); show(ozel, open && custom);
-    const n = a.phase === 'preview' ? 'Kapıdan içeri bak. Kapalı kolilerde ne olduğunu kimse bilmiyor.' : a.phase === 'sold' ? (won ? 'Eşyalar stok odana taşındı.' : 'Bu depo kapandı.') : a.phase === 'unsold' ? 'Kimse teklif vermedi.' : me ? `${fmtMoney(amount)} teklifte. Geçilirsen geri döner.` : poor ? `Paran yetmiyor. En az ${fmtMoney(o[0])} gerekli, sende ${fmtMoney(money)} var.` : '';
+    ['', '', ''].forEach((_, i) => { setText(btns[i].y, i ? fmtMoney(o[i]) : `${fmtMoney(o[0])} ver`); btns[i].disabled = busy || !open || me || money < o[i]; show(btns[i], open && yer && !custom); });
+    show(ozelAc, open && yer && !custom && !me && !poor); show(ozel, open && yer && custom);
+    const n = a.phase === 'preview' ? 'Kapıdan içeri bak. Kapalı kolilerde ne olduğunu kimse bilmiyor.' : a.phase === 'sold' ? (won ? 'Eşyalar stok odana taşındı.' : 'Bu depo kapandı.') : a.phase === 'unsold' ? 'Kimse teklif vermedi.' : me ? `${fmtMoney(amount)} teklifte. Geçilirsen geri döner.` : open && !yer ? gitDe(a) : poor ? `Paran yetmiyor. En az ${fmtMoney(o[0])} gerekli, sende ${fmtMoney(money)} var.` : '';
     setText(not, n); show(not, n); if (sozAt && Date.now() - sozAt > 9000) { setText(soz, ''); sozAt = 0; }
     time();
   }
@@ -91,6 +95,6 @@ export function createAuction(ctx) {
     timer = setTimeout(run, 500); if (reducedMotion()) all();
   }
   // Başka bloğa yürüyünce kart o bloğun deposuna geçer
-  function tick() { const a = store.auction; if ((a?.id ?? null) !== odak) { odak = a?.id ?? null; if (custom) closeCustom(); setText(soz, ''); if (a) sure(a); draw(); } time(); }
+  function tick() { const a = store.auction; if ((a?.id ?? null) !== odak) { odak = a?.id ?? null; if (custom) closeCustom(); setText(soz, ''); if (a) sure(a); draw(); } else if (a && !el.hidden && onunde(a) !== yerinde) draw(); time(); }
   return { draw, tick, bidAt, openCustom, closeCustom, join, get customOpen() { return custom; }, get visible() { return !el.hidden; }, showLoot, el };
 }

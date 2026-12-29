@@ -2,7 +2,7 @@
 import { h, cls, show } from './dom.js';
 import { icon } from './icons.js';
 import { storage } from './settings.js';
-const STEPS = [['git', 'Mezada git', 'Saat levhasındaki mezat vaktini izle. Mezat açılınca J ile depolara git.'], ['teklif', 'Teklif ver', 'Avludayken B en düşük teklifi verir. Paranı aşma.'], ['kazan', 'Bir depo kazan', 'Kaybettiysen üzülme, birazdan üç depo daha açılır.'], ['raf', 'Bir ürünü rafa koy', 'U ile dükkanına dön. M ile tableti aç, Stok uygulamasından ürün seç, fiyat yaz.'], ['satis', 'İlk satışını yap', 'Müşteri raftan alır ya da pazarlık ister. Y kabul, N ret.'], ['gelistirme', 'İlk geliştirmeni al', 'Tablette Geliştirmeler. Tabela ve vitrin müşteri getirir.']];
+const STEPS = [['git', 'Mezada git', 'Saat levhasındaki mezat vaktini izle. Mezat açılınca J ile depolara git.'], ['teklif', 'Teklif ver', 'Açık deponun önünde dur, B en düşük teklifi verir. Paranı aşma.'], ['kazan', 'Bir depo kazan', 'Kaybettiysen üzülme, birazdan üç depo daha açılır.'], ['raf', 'Bir ürünü rafa koy', 'U ile dükkanına dön. M ile tableti aç, Stok uygulamasından ürün seç, fiyat yaz.'], ['satis', 'İlk satışını yap', 'Müşteri raftan alır ya da pazarlık ister. Y kabul, N ret.'], ['gelistirme', 'İlk geliştirmeni al', 'Tablette Geliştirmeler. Tabela ve vitrin müşteri getirir.']];
 export function createTasks(ctx, host) {
   const { store } = ctx; let st = { bitti: {}, kapali: false }, quiet = false; const key = () => 'gorev.' + (store.me?.id || '');
   const rows = STEPS.map(([k, ad, acik]) => { const el = h('li', { class: 'gorev' }, h('i', null, icon('tamam')), h('div', null, h('span', null, ad), h('small', null, acik))); el.k = k; return el; });

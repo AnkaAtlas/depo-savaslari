@@ -2,7 +2,7 @@
 // Hat: önizleme -> teklif -> satış/satılmadı -> kapanış. Üç blok da boşalınca AUCTION.turMs sayılır, sonra yeni tur.
 import { AUCTION, VIP, bidResetMs, isNightAuction, startPriceFor } from '../shared/constants.js';
 import { nextMinBid, fmtMoney, itemValue, invCap } from '../shared/economy.js';
-import { UNITS, inYard, unitTier } from '../shared/layout.js';
+import { UNITS, depoOnunde, unitTier } from '../shared/layout.js';
 import { VIP_ARABA } from '../shared/cars.js';
 import { fail, int, MAX_MONEY } from './check.js';
 import { itemView, note, onlineCount, setMoney, setReserved, systemChat, toast, touch } from './core.js';
@@ -60,13 +60,13 @@ export function placeBid(g, a, by, amount) {
   else if (g.rng.chance(0.22)) auctioneer(g, a, AUCTIONEER.bid, { ad: by.name, tutar: fmtMoney(amount) });
 }
 
-const uzak = (p, a) => { const u = UNITS[a.unit]; return Math.hypot(p.p[0] - u.x, p.p[2] - u.z); };
-// tier verilmezse oyuncuya en yakın açık depo
+const onunde = (p, a) => depoOnunde(a.unit, p.p[0], p.p[2], 1);
+// Uzaktan teklif yok: oyuncu o deponun önünde durmalı. tier verilmezse önünde durduğu depo
 export function playerBid(g, p, amount, tier) {
-  const a = tier === undefined ? g.lanes.filter(Boolean).sort((x, y) => (y.phase === 'bidding') - (x.phase === 'bidding') || uzak(p, x) - uzak(p, y))[0] : g.lanes[int(tier, 0, LANES - 1, 'Depo sınıfı')];
+  const a = tier === undefined ? g.lanes.find((x) => x && onunde(p, x)) ?? g.lanes.find((x) => x?.phase === 'bidding') ?? g.auction : g.lanes[int(tier, 0, LANES - 1, 'Depo sınıfı')];
   if (a?.phase !== 'bidding' || g.now() >= a.endsAt) fail(a?.phase === 'preview' ? 'Açık arttırma henüz başlamadı' : 'Şu an teklif alınmıyor');
   int(amount, 1, MAX_MONEY, 'Teklif');
-  if (!inYard(p.p[0], p.p[2])) fail('Teklif vermek için depo avlusunda olmalısın');
+  if (!onunde(p, a)) fail(`Teklif vermek için Depo ${a.unit + 1} önünde durmalısın`);
   if (a.bid?.by.id === p.id) fail('En yüksek teklif zaten senin');
   const min = nextMinBid(a), baska = ayrilan(g, p.id, a);
   if (amount < min) fail(`Teklif en az ${fmtMoney(min)} olmalı`);

@@ -30,7 +30,7 @@ export const DAY_SWING = 0.15;                       // günlük kâr beklenenin
 
 // ---- Alım satım ----
 export const LOT_SELL = 0.8, BIZ_SELL = 0.5;         // arsa ve işletme bozulunca geri dönen pay
-export const MAX_LOTS = 6;                           // kişi başına arsa: 26 parsel kalabalıkta da paylaşılsın
+export const MAX_LOTS = 5;                           // kişi başına arsa: 26 parsel kalabalıkta da paylaşılsın
 export const invested = ({ type, level }) => { let s = BIZ_BY_ID[type].cost; for (let i = 1; i < level; i++) s += levelCost(type, i); return s; };
 export const bizRefund = (biz) => Math.round(invested(biz) * BIZ_SELL);
 export const lotRefund = (price) => Math.round(price * LOT_SELL);

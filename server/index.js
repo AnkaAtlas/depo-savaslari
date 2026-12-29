@@ -12,7 +12,10 @@ const kim = (host, port) => new Promise((ok) => {
   q.on('timeout', () => { q.destroy(); ok({}); }); q.on('error', () => ok(null));
 });
 const oyunMu = (i) => typeof i?.max === 'number' && Array.isArray(i.lan);
-const tarayici = (url) => { if (process.env.DEPO_TARAYICI && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { stdio: 'ignore', windowsHide: true }).on('error', () => {}); };
+const tarayici = (url) => {
+  if (!process.env.DEPO_TARAYICI) return; const [k, a] = { win32: ['cmd', ['/c', 'start', '', url]], darwin: ['open', [url]] }[process.platform] ?? ['xdg-open', [url]];
+  spawn(k, a, { stdio: 'ignore', windowsHide: true }).on('error', () => {}); // tarayıcı açılamazsa adres ekranda yazıyor
+};
 // Kapı başka programdaysa sıradakini dener; oyun zaten açıksa ikinci kez açmaz, ona gider. PORT elle verildiyse yalnız o denenir
 async function kapiAc(app, ilk) {
   let bekle = 3; // az önce kapanan oyunun kapısı hemen boşalmayabilir: arkadaşların adresi değişmesin diye birkaç kez denenir

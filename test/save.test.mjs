@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createWorld } from './harness.mjs';
+import { createWorld, onune } from './harness.mjs';
 import { createItem } from '../server/core.js';
 import { loadConfig } from '../server/config.js';
 import { createStore } from '../server/save.js';
@@ -14,7 +14,7 @@ const tmp = (t) => { const d = mkdtempSync(path.join(os.tmpdir(), 'depo-test-'))
 test('kaydet/yükle: hesap, eşya, saat aynen döner; yarım kalan mezatta para iade', async (t) => {
   const dir = tmp(t), w = createWorld({ seed: 5 }), store = createStore(w.g, dir, quiet), a = await w.join('Ali');
   a.p.inv.push(createItem(w.g, 'gramofon', 70, 1.9)); a.p.slots[0] = { item: createItem(w.g, 'kanepe', 60), price: 450 }; a.p.upgrades.raf = 2; a.p.rep = 321;
-  await a.ok('travel', { to: 'depo' }); w.g.queue.push('normal'); w.until(() => w.g.auction?.phase === 'bidding'); await a.ok('bid', { amount: 1500 }); assert.equal(a.p.reserved, 1500);
+  await a.ok('travel', { to: 'depo' }); w.g.queue.push('normal'); w.until(() => w.g.auction?.phase === 'bidding'); onune(a, w.g.auction); await a.ok('bid', { amount: 1500 }); assert.equal(a.p.reserved, 1500);
   await store.save(); assert.equal(w.g.dirty, false); assert.deepEqual(readdirSync(dir), ['save.json']);
   const w2 = createWorld({ seed: 6 }); assert.equal(createStore(w2.g, dir, quiet).load(), 'yüklendi'); const p = w2.g.players.get(a.id);
   assert.deepEqual([p.money, p.reserved, p.rep, p.upgrades.raf, p.shopName, p.online], [2500, 0, 321, 2, a.p.shopName, false]); assert.deepEqual(p.inv, a.p.inv); assert.deepEqual(p.slots, a.p.slots); assert.equal(w2.g.minute, w.g.minute); assert.equal(w2.g.auction, null); assert.equal(w2.g.seq.item, w.g.seq.item);

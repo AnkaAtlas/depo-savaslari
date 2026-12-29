@@ -29,6 +29,7 @@ jobs:
       - run: ALAN_ADI=ornek.com ADMIN_PASSWORD=x GIRIS_SIFRESI=x docker compose config -q
   kurulum:
     strategy:
+      fail-fast: false
       matrix: { os: [ubuntu-22.04, ubuntu-24.04] }
     runs-on: ${{ matrix.os }}
     steps:
@@ -43,7 +44,9 @@ jobs:
         if: always()
       - name: HTTPS vekilden erişim, kayıt ve yedek
         run: |
-          curl -fsk https://localhost/api/info | grep '"sifreli":true'
+          curl -fsSk --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/info | tee /tmp/bilgi; echo
+          grep -q '"sifreli":true' /tmp/bilgi
+          grep -c reverse_proxy /etc/caddy/Caddyfile | grep -qx 1
           sudo systemctl stop depo-savaslari
           sudo test -s /var/lib/depo-savaslari/save.json
           sudo /etc/cron.daily/depo-savaslari && sudo ls /var/backups/depo-savaslari

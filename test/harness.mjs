@@ -3,6 +3,7 @@ import { createGame } from '../server/core.js';
 import { createHub } from '../server/hub.js';
 import { createRng } from '../server/rng.js';
 import { tick } from '../server/tick.js';
+import { unitToWorld } from '../shared/layout.js';
 
 export const PASSWORD = 'dogru-parola';
 export function createWorld({ seed = 1, config = {}, pauseWhenEmpty = false, onError = (_, e) => { throw e; } } = {}) {
@@ -38,4 +39,6 @@ export function createWorld({ seed = 1, config = {}, pauseWhenEmpty = false, onE
   };
   return w;
 }
+// Oyuncuyu açık deponun önüne koyar: teklif yalnız oradan verilir
+export const onune = (c, auc) => { c.p.p = unitToWorld(auc.unit, [0, 0, 5]); };
 export const inYardPos = { p: [60, 0, 0], r: 0 };

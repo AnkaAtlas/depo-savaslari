@@ -62,6 +62,11 @@ export function unitToWorld(unit, p) {
 }
 export const YARD = { minX: 54, maxX: 98, minZ: -41, maxZ: 13 }; // ortadaki ve kuzeydeki avlu
 export const inYard = (x, z) => (x > VIP_ALAN.x0 && x < VIP_ALAN.x1 && z > VIP_ALAN.z0 && z < VIP_ALAN.z1) || x >= YARD.minX - 1 && x <= YARD.maxX + 1 && z >= YARD.minZ - 1 && z <= YARD.maxZ + 1;
+// Deponun önü: kapısının karşısındaki şerit. Teklif yalnız buradan verilir (pay: sunucunun hoş gördüğü fazlalık)
+export function depoOnunde(unit, x, z, pay = 0) {
+  const s = UNITS[unit], f = s.rot === 0 ? 1 : -1, dx = Math.abs(x - s.x), dz = f * (z - s.z);
+  return dx <= (unit === UNITS.length - 1 ? 7 : 4) + pay && dz >= -1 - pay && dz <= 11 + pay;
+}
 export const UNIT_AUCTIONEER = [-3.4, 1.5];
 
 // ---- Hurdacı ----

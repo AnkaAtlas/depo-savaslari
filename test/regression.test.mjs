@@ -1,7 +1,7 @@
 // Kontrol aşamasında bulunan hatalar geri gelmesin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld } from './harness.mjs';
+import { createWorld, onune } from './harness.mjs';
 import { inYard, UNITS } from '../shared/layout.js';
 
 test('paralel PIN denemeleri kilidi aşamaz', async () => {
@@ -18,12 +18,12 @@ test('yönetici parayı açık teklifin altına indirirse teklif düşer, depo b
   for (const op of [(id) => ({ op: 'setMoney', id, value: 100 }), (id) => ({ op: 'money', id, delta: -2400 })]) {
     const w = createWorld({ seed: 7 }), a = await w.join('Ali'), adm = await w.admin(); await a.ok('travel', { to: 'depo' });
     w.g.queue.push('normal'); w.until(() => w.g.auction?.phase === 'bidding');
-    await a.ok('bid', { amount: 2000 }); assert.equal(a.p.reserved, 2000); await adm.ok('admin.do', op(a.id));
+    onune(a, w.g.auction); await a.ok('bid', { amount: 2000 }); assert.equal(a.p.reserved, 2000); await adm.ok('admin.do', op(a.id));
     assert.equal(a.p.reserved, 0); assert.notEqual(w.g.auction.bid?.by.id, a.id); w.until(() => !w.g.auction || w.g.auction.phase !== 'bidding'); assert.equal(a.p.inv.length, 0);
   }
   // Teklifi karşılayan bir düşüş teklife dokunmaz
   const w = createWorld({ seed: 7 }), a = await w.join('Ali'), adm = await w.admin(); await a.ok('travel', { to: 'depo' }); w.g.queue.push('normal'); w.until(() => w.g.auction?.phase === 'bidding');
-  await a.ok('bid', { amount: 1000 }); await adm.ok('admin.do', { op: 'setMoney', id: a.id, value: 1000 }); assert.equal(w.g.auction.bid.by.id, a.id);
+  onune(a, w.g.auction); await a.ok('bid', { amount: 1000 }); await adm.ok('admin.do', { op: 'setMoney', id: a.id, value: 1000 }); assert.equal(w.g.auction.bid.by.id, a.id);
 });
 
 test('dükkan adı hızla değiştirilemez, normal değişiklik geçer', async () => {
@@ -34,7 +34,7 @@ test('dükkan adı hızla değiştirilemez, normal değişiklik geçer', async (
 
 test('kopukken kazanılan deponun ganimeti dönünce bir kez gösterilir', async () => {
   const w = createWorld({ seed: 7 }), a = await w.join('Ali'); await a.ok('travel', { to: 'depo' }); w.g.queue.push('normal'); w.until(() => w.g.auction?.phase === 'bidding');
-  await a.ok('bid', { amount: 1500 }); a.disconnect(); w.until(() => w.g.auction?.phase === 'sold'); const n = a.p.inv.length; assert.ok(n > 0);
+  onune(a, w.g.auction); await a.ok('bid', { amount: 1500 }); a.disconnect(); w.until(() => w.g.auction?.phase === 'sold'); const n = a.p.inv.length; assert.ok(n > 0);
   const b = w.client(); await b.ok('hello', { token: a.token }); assert.equal(b.all('loot').length, 1); assert.equal(b.last('loot').items.length, n); assert.ok(b.inbox.findIndex((m) => m.t === 'loot') > b.inbox.findIndex((m) => m.t === 'welcome'));
   b.disconnect(); const c = w.client(); await c.ok('hello', { token: a.token }); assert.equal(c.all('loot').length, 0);
 });

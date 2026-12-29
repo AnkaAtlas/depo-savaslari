@@ -1,6 +1,6 @@
 {
   "name": "depo-savaslari",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Tarayıcıda çalışan, yerel ağ üzerinden çok oyunculu 3D depo savaşları oyunu",

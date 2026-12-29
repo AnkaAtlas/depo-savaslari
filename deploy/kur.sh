@@ -41,10 +41,12 @@ if [ -n "$ALAN_ADI" ]; then
     curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
     apt-get update -qq; apt-get install -y -qq caddy >/dev/null
   fi
-  # Başka siteler için yazılmış bir Caddyfile'ın üstüne yazma
-  if grep -q "$ALAN_ADI" /etc/caddy/Caddyfile 2>/dev/null; then :
-  elif grep -qE '^[^#]*reverse_proxy' /etc/caddy/Caddyfile 2>/dev/null; then printf '\n%s {\n\treverse_proxy 127.0.0.1:3000\n}\n' "$ALAN_ADI" >> /etc/caddy/Caddyfile
-  else printf '%s {\n\treverse_proxy 127.0.0.1:3000\n}\n' "$ALAN_ADI" > /etc/caddy/Caddyfile; fi
+  # Başka siteler için yazılmış ayara dokunma: yalnız paketin hazır dosyası değiştirilir, ötekilerde sona eklenir
+  CF=/etc/caddy/Caddyfile; SITE=$(printf '%s {\n\treverse_proxy 127.0.0.1:3000\n}' "$ALAN_ADI")
+  if ! grep -qE "^(https?://)?${ALAN_ADI//./\\.}([ ,{:]|$)" "$CF" 2>/dev/null; then
+    [ ! -f "$CF" ] || [ -f "$CF.yedek" ] || cp "$CF" "$CF.yedek"
+    if [ ! -s "$CF" ] || grep -qE '^[[:space:]]*root \* /usr/share/caddy' "$CF"; then echo "$SITE" > "$CF"; else printf '\n%s\n' "$SITE" >> "$CF"; fi
+  fi
   systemctl enable -q caddy; systemctl restart caddy
 fi
 

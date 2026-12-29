@@ -1,6 +1,6 @@
 // Nişan: ekran ortası ışınına en yakın etkileşim noktası; ince köşe vurgusu, prompt / interact / zone olayları.
 import * as THREE from 'three';
-import { SHOPS, SHOP_SLOTS, SHOP_FIXTURES, SCRAP, shopAt, shopToWorld, unitToWorld, shopRot, inYard, BANK, inBank } from '../../../shared/layout.js';
+import { SHOPS, SHOP_SLOTS, SHOP_FIXTURES, SCRAP, shopAt, shopToWorld, unitToWorld, shopRot, inYard, depoOnunde, BANK, inBank } from '../../../shared/layout.js';
 import { KOLTUKLAR, casinoda, poligonda } from '../../../shared/eglence.js';
 import { CARLOT, DEALER, LOTS, PIT, lotAt, regionAt } from '../../../shared/map.js';
 import { SILAHCI } from '../../../shared/olay.js';
@@ -50,7 +50,7 @@ export function createInteract({ scene, store, bus, items, actors, player, camer
     }
     if (!best && byCar) near(...byCar); if (!best) for (const d of DESKS) if (Math.hypot(px - d.x, pz - d.z) < d.near) near(d.kind, null, d.text);
     if (!best) { const i = lotAt(px, pz, 3.4), l = i < 0 ? null : store.lots[i]; if (l) near('lot', { lot: i }, l.ownerId === me.id ? (l.biz ? 'Yönet: ' + l.biz.name : 'Arsana işletme kur') : l.ownerId ? `${l.biz ? l.biz.name : 'Boş arsa'}, sahibi ${l.ownerName}` : 'Satılık arsa: ' + fmtMoney(LOTS[i].price)); }
-    const a = store.auction; if (a && inYard(px, pz)) { const w = unitToWorld(a.unit, [0, 0, 1.2]); if (Math.hypot(px - w[0], pz - w[2]) < 7 && !best) near('unit', { unit: a.unit }, a.phase === 'preview' ? 'Depoyu incele' : a.phase === 'bidding' ? 'Mezata katıl' : 'Mezat sonucu'); }
+    const a = store.auction; if (a && inYard(px, pz)) { if (depoOnunde(a.unit, px, pz) && !best) near('unit', { unit: a.unit }, a.phase === 'preview' ? 'Depoyu incele' : a.phase === 'bidding' ? 'Mezata katıl' : 'Mezat sonucu'); }
     return best;
   }
   function near(kind, data, text) { const c = cand(); c.hx = 0; c.kind = kind; c.data = data; c.text = text; best = c; used ^= 1; }
