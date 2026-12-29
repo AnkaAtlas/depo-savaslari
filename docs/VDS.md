@@ -5,7 +5,7 @@ Oyun küçük bir sunucuda rahat çalışır: 1 çekirdek, 1 GB bellek, 16 oyunc
 Üç yoldan birini seç. Hepsinde önce projeyi sunucuya al:
 
 ```bash
-git clone https://github.com/KULLANICI/depo-savaslari.git
+git clone https://github.com/AnkaAtlas/depo-savaslari.git
 cd depo-savaslari
 ```
 
