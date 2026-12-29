@@ -1,0 +1,13 @@
+node_modules/
+client/dist/
+# Oyuncu kayıtları, yönetici parolası, günlük: asla paylaşılmaz
+data/
+yedekler/
+.env
+# Eski sürüm artıkları (başka programların verisi karışmış olabilir)
+_surum2_kalintilari/
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+.claude/

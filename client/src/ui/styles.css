@@ -1,0 +1,16 @@
+/* base, windows ve admin parçaları admin.js üzerinden gelir (aynı dosya iki pakette de kullanılır) */
+@import './css/hud.css';
+@import './css/tablet.css';
+@import './css/auction.css';
+@import './css/menu.css';
+@import './css/login.css';
+@import './css/araba.css';
+@import './css/harita.css';
+@import './css/emlak.css';
+@import './css/drive.css';
+@import './css/kumarhane.css';
+@import './css/olay.css';
+@import './css/savas.css';
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#ui :is(input,textarea){user-select:text;-webkit-user-select:text}

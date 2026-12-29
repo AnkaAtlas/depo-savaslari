@@ -1,0 +1,22 @@
+.giriste>:is(.hud,.mezat,.pazarlik,.sohbet){display:none!important}
+.giris{position:absolute;inset:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:1.5rem 2.5rem;pointer-events:none;gap:2rem}
+.gr-sol,.gr-sag{pointer-events:auto;max-height:100%}
+.gr-sol{width:25rem;display:grid;position:relative}
+.gr-orta{flex:1;align-self:stretch;min-width:0;display:grid;pointer-events:auto}.gr-orta canvas{width:100%;height:100%;min-height:0;cursor:grab;display:block;touch-action:none}
+.gr-tabela{padding:1.35rem 1.5rem 1.3rem;border-radius:.9rem;position:relative;z-index:1;box-shadow:inset 0 0 0 .32rem var(--lacivert),inset 0 0 0 .52rem var(--emaye),var(--golge)}
+.gr-tabela h1{font-size:2.75rem;letter-spacing:-.01em;white-space:nowrap}
+.gr-tabela p{margin-top:.35rem;font-size:1.08rem;font-weight:550}
+.gr-form{background:var(--defter-a);margin:0 .8rem;padding:1.3rem 1.3rem 1.2rem;display:grid;gap:.85rem;border-radius:0 0 .7rem .7rem;box-shadow:var(--golge)}
+.btn.buyuk{min-height:3.1rem;font-size:1.2rem;font-weight:800}
+.gr-kisi{color:var(--murekkep-2);font-size:.95rem;text-align:center}.gr-kisi:empty{display:none}
+.gr-sag{width:20.5rem;background:var(--defter-a);border-radius:.7rem;padding:1rem 1.15rem 1.15rem;box-shadow:var(--golge);overflow:auto}
+.gr-sag-bas{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}.gr-sag-bas h2{font-size:1.4rem}
+.gorunum{display:grid;gap:.6rem}
+.gr-satir{display:grid;gap:.22rem}
+.gr-ad{font-weight:650;font-size:.96rem}
+.gr-sec{display:flex;flex-wrap:wrap;gap:.26rem}
+.renk{width:1.58rem;height:1.58rem;border-radius:.3rem;border:0;cursor:pointer;box-shadow:inset 0 0 0 .1rem rgba(11,33,56,.35);padding:0}
+.renk[aria-pressed=true]{box-shadow:0 0 0 .14rem var(--defter-a),0 0 0 .32rem var(--lacivert)}
+.sec{border:0;background:#fff;border-radius:.3rem;padding:.28rem .52rem;cursor:pointer;font-weight:600;font-size:.92rem;box-shadow:inset 0 0 0 .08rem var(--cizgi)}
+.sec[aria-pressed=true]{background:var(--lacivert);color:var(--emaye);box-shadow:none}
+.ay .gorunum{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 2.2rem}

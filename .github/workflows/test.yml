@@ -1,0 +1,49 @@
+# Her gönderimde Ubuntu'da: kurulum, testler, VDS kipinde açılış, Docker ve kur.sh denemesi
+name: Test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node scripts/build.mjs
+      - run: npm test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t depo-savaslari .
+      - name: Açılış ve kayıtla kapanış
+        run: |
+          docker run -d --init --name oyun -p 3000:3000 -e ADMIN_PASSWORD=deneme-parola -e GIRIS_SIFRESI=deneme -v veri:/veri depo-savaslari
+          for i in $(seq 20); do curl -fs localhost:3000/api/info && break; sleep 1; done
+          curl -fs localhost:3000/ | grep -q main.js
+          docker stop -t 20 oyun; docker logs oyun
+          ! docker logs oyun 2>&1 | grep -q deneme-parola
+          docker run --rm -v veri:/veri node:22-slim ls /veri | grep -q save.json
+      - run: ALAN_ADI=ornek.com ADMIN_PASSWORD=x GIRIS_SIFRESI=x docker compose config -q
+  kurulum:
+    strategy:
+      matrix: { os: [ubuntu-22.04, ubuntu-24.04] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: kur.sh iki kez (kurulum ve güncelleme)
+        run: |
+          sudo ALAN_ADI=localhost GIRIS_SIFRESI="iki kelime" bash deploy/kur.sh
+          sudo sha256sum /etc/depo-savaslari.env > /tmp/once
+          sudo ALAN_ADI=localhost bash deploy/kur.sh
+          sudo sha256sum -c /tmp/once
+      - run: sudo journalctl -u depo-savaslari --no-pager | tail -20
+        if: always()
+      - name: HTTPS vekilden erişim, kayıt ve yedek
+        run: |
+          curl -fsk https://localhost/api/info | grep '"sifreli":true'
+          sudo systemctl stop depo-savaslari
+          sudo test -s /var/lib/depo-savaslari/save.json
+          sudo /etc/cron.daily/depo-savaslari && sudo ls /var/backups/depo-savaslari

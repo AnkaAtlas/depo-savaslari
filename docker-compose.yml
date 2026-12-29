@@ -1,0 +1,28 @@
+# Kurulum: docs/VDS.md. Oyun yalnız Caddy üzerinden dışarı açılır; HTTPS sertifikasını Caddy alır ve yeniler.
+services:
+  oyun:
+    build: .
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 20s # kapanırken kayıt yazılır
+    environment:
+      TRUST_PROXY: "1"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?.env dosyasında ADMIN_PASSWORD ver}
+      GIRIS_SIFRESI: ${GIRIS_SIFRESI:-}
+    volumes:
+      - veri:/veri
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [oyun]
+    ports: ["80:80", "443:443"]
+    environment:
+      ALAN_ADI: ${ALAN_ADI:?.env dosyasında ALAN_ADI ver}
+    volumes:
+      - ./deploy/Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_veri:/data
+      - caddy_ayar:/config
+volumes:
+  veri:
+  caddy_veri:
+  caddy_ayar:

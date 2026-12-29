@@ -1,0 +1,6 @@
+/* Dükkan olayları kartı ve silahçı */
+.olay{position:absolute;left:50%;top:5.2rem;transform:translateX(-50%);width:min(30rem,calc(100vw - 2rem));background:var(--lacivert);color:#fff;border:.14rem solid #f5b91d;border-radius:.6rem;padding:.7rem .9rem;display:grid;gap:.45rem;pointer-events:auto;z-index:24;box-shadow:0 .4rem 1.2rem rgba(6,18,31,.5)}.olay[hidden]{display:none}.olay.baskin{border-color:#e0564a}
+.olay-bas{display:flex;justify-content:space-between;align-items:center;gap:1rem}.olay h3{font-size:1.25rem;margin:0}.olay p{margin:0}.olay .sayac{font-size:1.2rem;color:#ffcf5a}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem 7rem;gap:.8rem;align-items:center;background:#fff;border-radius:.4rem;padding:.5rem .7rem;border-left:.3rem solid transparent}.sl.elde{border-color:var(--yesil)}.sl p{margin:0}
+.sl-oz{display:grid;gap:.15rem;font-size:.82rem}.sl-ol{display:grid;grid-template-columns:4.6rem 1fr;align-items:center;gap:.4rem}.sl-ol i{height:.45rem;border-radius:.2rem;background:linear-gradient(90deg,#2f6fa8 var(--v),var(--defter-k) var(--v))}
+@media (max-width:40rem){.sl{grid-template-columns:minmax(0,1fr) 7rem}.sl-oz{grid-column:1/-1;grid-row:2}}

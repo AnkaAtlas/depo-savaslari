@@ -1,0 +1,24 @@
+.pencereler{position:absolute;inset:0;pointer-events:none;z-index:40}
+.perde{position:absolute;inset:0;display:grid;place-items:center;padding:1.2rem 1rem 1.2rem;pointer-events:auto;background:rgba(11,33,56,.38)}
+.pencere{position:relative;width:min(30rem,100%);max-height:calc(100vh - 7.4rem);margin-bottom:0;display:flex;flex-direction:column;background:var(--defter);border-radius:.75rem;overflow:hidden;box-shadow:0 0 0 .22rem var(--lacivert),0 .5rem 0 .1rem rgba(6,18,31,.4),0 1.4rem 3rem rgba(6,18,31,.45)}
+:is(#ui,#admin) .pencere:focus-visible{outline:none}
+.pencere.genis{width:min(76rem,100%);height:min(46rem,calc(100vh - 7.4rem))}
+.pencere.orta{width:min(54rem,100%);height:min(42rem,calc(100vh - 7.4rem))}
+.pencere-bas{position:relative;z-index:3;display:flex;align-items:center;gap:.65rem;background:var(--lacivert);color:var(--emaye);padding:.6rem .7rem .6rem 1rem;min-height:3.3rem;flex:none}
+.pencere-bas h2{font-size:1.55rem;flex:1;padding:.1em 0}
+.pencere-bas>.ik{width:1.6rem;height:1.6rem}
+.pencere-para{font-size:1.35rem}
+.pencere-govde{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.pencere-govde>*{flex:1 1 auto;min-height:0}
+/* Kepenk: pencere açılırken yukarı sarılır, üstte ince bir rulo olarak kalır */
+.kepenk{position:absolute;left:0;right:0;top:3.3rem;height:100%;background:var(--lamel);background-size:100% .5rem;z-index:2;pointer-events:none;transform:translateY(calc(-100% + .75rem));box-shadow:0 .15rem .3rem rgba(6,18,31,.35);animation:kepenk .3s cubic-bezier(.3,.1,.2,1)}
+.pencere-govde{padding-top:.75rem}
+@keyframes kepenk{from{transform:translateY(0)}}
+.dolgu{padding:1rem 1.1rem 1.1rem;display:grid;gap:.8rem;align-content:start}
+.satir{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.satir>.esne{flex:1;min-width:0}
+.tablo{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tablo th{text-align:left;font-weight:700;color:var(--murekkep-2);font-size:.95rem;padding:.4rem .6rem;border-bottom:.14rem solid var(--murekkep-2);white-space:nowrap}
+.tablo td{padding:.42rem .6rem;border-bottom:.08rem solid var(--cizgi);vertical-align:middle}
+.tablo .sag{text-align:right;white-space:nowrap}
+.tablo tr.ben td{background:#fbe6a6;font-weight:650}

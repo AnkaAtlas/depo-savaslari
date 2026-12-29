@@ -1,0 +1,26 @@
+[Unit]
+Description=Depo Savaslari oyun sunucusu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=depo
+Group=depo
+WorkingDirectory=/opt/depo-savaslari
+Environment=NODE_ENV=production VDS=1 PORT=3000 DATA_DIR=/var/lib/depo-savaslari
+EnvironmentFile=-/etc/depo-savaslari.env
+ExecStart=/usr/bin/env node server/index.js
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=20
+# Yalnız kendi kayıt klasörüne yazabilir
+StateDirectory=depo-savaslari
+StateDirectoryMode=0700
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

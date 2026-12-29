@@ -1,0 +1,22 @@
+/* Arsa ve işletme ekranları */
+.g-emlak .uyg-ik{background:#7a5a1e}
+.ar-app{display:grid;grid-template-columns:minmax(0,1fr) 21rem;min-height:0;height:100%}
+.ar-ana{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
+.ar-ust{padding:.6rem .9rem;gap:.7rem;background:var(--defter-a);align-items:center}
+.ar-lejant{position:absolute;left:.8rem;bottom:.8rem;display:flex;gap:.9rem;background:var(--lacivert);color:var(--emaye);border-radius:.4rem;padding:.35rem .7rem;font-weight:600;font-size:.92rem;pointer-events:none}.ar-lejant span{display:flex;gap:.4rem;align-items:center}
+.ar-lejant i{width:.95rem;height:.95rem;border-radius:.2rem;background:#d9c48e}.ar-lejant i.benim{background:#2f9463}.ar-lejant i.dolu{background:#8b7aa8}
+.hr-arsa{fill:#d9c48e;stroke:#8f7434;stroke-width:.5}.hr-arsa.benim{fill:#2f9463;stroke:#17583a}.hr-arsa.dolu{fill:#8b7aa8;stroke:#594b75}.hr-arsa.secili{stroke:#f5b91d;stroke-width:1.6}.hr-arsa.soluk{opacity:.35}
+.ar-igne{border:0;background:none;padding:.15rem .25rem;display:grid;justify-items:center;line-height:1.1;cursor:pointer;font-size:.86rem;font-weight:650;white-space:nowrap;color:#3b2f12;border-radius:.3rem}.ar-igne b{font-size:1.1rem;font-weight:800}.ar-igne:is(.benim,.dolu){color:#fff}.ar-igne:hover{background:rgba(255,255,255,.3)}
+.ar-kur{display:grid;gap:.3rem}.ar-tur{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;gap:0 .6rem;align-items:center;background:#fff;border-radius:.4rem;padding:.25rem .6rem .25rem .3rem;font-size:.95rem}.ar-tur .thm{grid-row:1/3}.ar-tur>:nth-child(4){grid-column:2/4;font-size:.9rem;font-weight:650}
+.ayrinti h4{font-size:1rem;font-weight:750;margin:.2rem 0 0}
+.araba-izgara.biz{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}.araba-kart.uzak{opacity:.62}.araba-kart.uzak[aria-pressed=true]{opacity:1}
+.il .iki-sutun{grid-template-columns:minmax(0,1fr) 19rem}
+.iz-oner{display:flex;flex-wrap:wrap;gap:.35rem}.iz-oner .oneri{padding:.25rem .5rem}
+.iz-sev{display:grid;gap:.35rem}.iz-sev li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;background:#fff;border-radius:.4rem;padding:.45rem .7rem;opacity:.7}.iz-sev li.gecti{opacity:.85}.iz-sev li.simdi{opacity:1;background:#fff3cc;box-shadow:inset .28rem 0 0 var(--lacivert)}
+.iz-no{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--defter-k);font-weight:750}.iz-sev li:is(.simdi,.gecti) .iz-no{background:var(--lacivert);color:var(--emaye)}
+/* Dar solda uzun tutar alt satıra iner */
+.il-toplam{flex-wrap:wrap;gap:0 .6rem}.il-toplam b{white-space:nowrap}
+.ar-igne.kucuk{font-size:.74rem;padding:.1rem 0}.ar-igne.kucuk b{font-size:1rem}
+/* Harita iğneleri noktanın ortasına oturur */
+.hr-igne{translate:-50% -50%}.hr-kart.hr-igne{translate:-50% -100%;margin-top:-1.3rem}
+@media (max-width:1100px){.ar-app,.il .iki-sutun{grid-template-columns:minmax(0,1fr) 16rem}}

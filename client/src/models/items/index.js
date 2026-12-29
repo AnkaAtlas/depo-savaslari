@@ -1,0 +1,15 @@
+import { furniture } from './furniture.js';
+import { electronics } from './electronics.js';
+import { antiques } from './antiques.js';
+import { jewelry } from './jewelry.js';
+import { tools } from './tools.js';
+import { clothing } from './clothing.js';
+import { collectibles } from './collectibles.js';
+import { music } from './music.js';
+import { sports } from './sports.js';
+import { kitchen } from './kitchen.js';
+import { toys } from './toys.js';
+import { art } from './art.js';
+import { junk } from './junk.js';
+import { vip } from './vip.js';
+export const ITEM_BUILDERS = { ...furniture, ...electronics, ...antiques, ...jewelry, ...tools, ...clothing, ...collectibles, ...music, ...sports, ...kitchen, ...toys, ...art, ...junk, ...vip };

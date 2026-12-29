@@ -1,0 +1,9 @@
+node_modules
+client/dist
+data
+yedekler
+_surum2_kalintilari
+.git
+.env
+*.log
+.claude

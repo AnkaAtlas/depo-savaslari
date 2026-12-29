@@ -1,0 +1,33 @@
+// Ayarlar: görüntü, kamera, ses, dükkan adı, görünüm, bağlantı.
+import { h, setText, show } from '../dom.js';
+import { lookPicker } from '../look.js';
+import { num } from '../format.js';
+import { COZUNURLUK, PIKSEL } from '../settings.js';
+export function settingsTab(ctx) {
+  const { settings, store } = ctx; const s = settings.data; const syncs = [];
+  const seg = (k, opts) => { const b = opts.map(([v, t]) => h('button', { type: 'button', onclick: () => settings.set(k, v, true) }, t)); syncs.push(() => b.forEach((x, i) => x.setAttribute('aria-pressed', s[k] === opts[i][0]))); return h('div', { class: 'secenekler' }, b); };
+  const range = (k, step, fmt) => { const [mn, mx] = settings.LIMITS[k]; const y = h('output', { class: 'sayi' }); const i = h('input', { type: 'range', min: mn, max: mx, step, id: 'a-' + k, oninput: () => settings.set(k, +i.value) }); syncs.push(() => { i.value = s[k]; setText(y, fmt(s[k])); i.style.setProperty('--dolu', (s[k] - mn) / (mx - mn) * 100 + '%'); }); return h('div', { class: 'ay-ray' }, i, y); };
+  const check = (k, t, inv) => { const i = h('input', { type: 'checkbox', onchange: () => settings.set(k, inv ? !i.checked : i.checked) }); syncs.push(() => { i.checked = inv ? !s[k] : s[k]; }); return h('label', { class: 'onay' }, i, t); };
+  // Çözünürlük: ekranın kendi yüksekliğine kadar; genişlik pencerenin oranından
+  const enBoy = () => { const c = document.getElementById('scene'); return (c?.clientWidth || innerWidth) / Math.max(1, c?.clientHeight || innerHeight); }, ekranH = Math.round(screen.height * (devicePixelRatio || 1));
+  const coz = h('select', { class: 'secim', id: 'a-cozunurluk', onchange: () => { yaziliyor = false; settings.set('cozunurluk', +coz.value, true); } }); syncs.push(() => { const o = enBoy(), l = [...new Set([...COZUNURLUK.filter((v) => v <= ekranH), ekranH, s.cozunurluk])].sort((a, b) => a - b); coz.replaceChildren(...l.map((v) => h('option', { value: v }, v ? `${Math.floor(v * o + 0.01)} × ${v}${v === ekranH ? ' (ekranın)' : ''}` : 'Otomatik'))); coz.value = String(s.cozunurluk); });
+  // Elle piksel: genişlik ya da yükseklik yazılır, öteki pencerenin oranından dolar. Otomatikte o an çizilen boyutu gösterir
+  const enCok = Math.min(PIKSEL[1], Math.max(ekranH, 2160)); let yaziliyor = false;
+  const kutu = (id, t, f) => h('input', { class: 'girdi sayi', id, type: 'number', min: 1, step: 1, inputmode: 'numeric', 'aria-label': t, oninput: () => { yaziliyor = true; f(); } });
+  const pG = kutu('a-piksel', 'Genişlik, piksel', () => { pY.value = +pG.value > 0 ? Math.round(+pG.value / enBoy()) : ''; }), pY = kutu('a-pikselY', 'Yükseklik, piksel', () => { pG.value = +pY.value > 0 ? Math.floor(+pY.value * enBoy() + 0.01) : ''; });
+  const pikselYaz = () => { if (yaziliyor) return; const c = document.getElementById('scene'); if (!c) return; if (+pG.value !== c.width) pG.value = c.width; if (+pY.value !== c.height) pY.value = c.height; }; syncs.push(pikselYaz);
+  const piksel = h('form', { class: 'ay-piksel', novalidate: true, onsubmit: (e) => { e.preventDefault(); const v = Math.round(+pY.value); if (!(v > 0)) return ctx.toast('bad', 'Piksel sayısını yaz.'); const y = Math.min(enCok, Math.max(PIKSEL[0], v)); yaziliyor = false; settings.set('cozunurluk', y, true); ctx.toast(y === v ? 'good' : 'info', y === v ? `Oyun ${pG.value} × ${pY.value} pikselle çiziliyor` : `Yükseklik ${PIKSEL[0]} ile ${enCok} piksel arasında olabilir. ${y} yapıldı.`); } }, pG, h('span', { 'aria-hidden': 'true' }, '×'), pY, h('button', { class: 'btn', type: 'submit' }, 'Uygula'));
+  const row = (ad, el, id) => h('div', { class: 'ay-satir' }, id ? h('label', { for: 'a-' + id }, ad) : h('span', null, ad), el); const yuz = (v) => `%${Math.round(v * 100)}`; const part = (t, ...k) => h('section', { class: 'ay-bolum' }, h('h3', { class: 'tabela-yazi' }, t), k);
+  const ad = h('input', { class: 'girdi', maxlength: 24, 'aria-label': 'Dükkan adı', value: store.myShop()?.name || '' }); const adF = h('form', { class: 'satir', onsubmit: async (e) => { e.preventDefault(); const v = ad.value.trim(); if (v.length < 2) return ctx.toast('bad', 'Dükkan adı en az 2 harf olmalı.'); if (await ctx.act('shopName', { name: v })) ctx.toast('good', `Tabelan değişti: ${v}`); } }, h('div', { class: 'esne' }, ad), h('button', { class: 'btn', type: 'submit' }, 'Tabelayı değiştir'));
+  let lt = 0; const look = lookPicker(store.me?.look, (l) => { clearTimeout(lt); lt = setTimeout(() => ctx.act('look', { look: l }), 350); }); const lan = h('p', { class: 'lan' }); ctx.serverInfo().then((i) => { const u = i?.lan || []; setText(lan, u.length ? `Aynı ağdaki arkadaşların şu adresten katılır: ${u.join(' ya da ')}` : ''); show(lan, u.length); });
+  const hasar = h('input', { type: 'checkbox', onchange: async () => { if (!await ctx.act('hasar.set', { on: hasar.checked })) hasar.checked = !!store.me.hasar; } }), hasarYaz = () => { hasar.checked = !!store.me?.hasar; };
+  const el = h('div', { class: 'kaydir ay' },
+    part('Görüntü', row('Kalite', seg('quality', [['dusuk', 'Düşük'], ['orta', 'Orta'], ['yuksek', 'Yüksek']])), row('Çözünürlük', coz, 'cozunurluk'), row('Piksel', piksel, 'piksel'), row('Gölgeler', check('shadows', 'Göster')), row('Kare hızı', check('showFps', 'Göster'))),
+    part('Kamera', row('Bakış', seg('view', [['third', 'Omuz üstü'], ['first', 'Göz hizası']])), row('Görüş açısı', range('fov', 1, (v) => `${v}°`), 'fov'), row('Fare duyarlılığı', range('sensitivity', 0.05, (v) => num(v, 2)), 'sensitivity')),
+    part('Ses', row('Genel', range('master', 0.05, yuz), 'master'), row('Efektler', range('fx', 0.05, yuz), 'fx'), row('Ortam', range('amb', 0.05, yuz), 'amb'), row('Müzik', range('mus', 0.05, yuz), 'mus'), row('', h('div', { class: 'satir' }, check('music', 'Müzik çal'), check('mute', 'Bütün sesleri kapat')))),
+    part('Dükkan ve oyuncu', row('Dükkan adı', adF), lan, row('Yardım', h('div', { class: 'satir' }, check('help', 'Tuşları göster'), h('button', { class: 'btn kucuk', type: 'button', onclick: () => { ctx.tasks.restart(); ctx.toast('info', 'Görev listesi yeniden açıldı'); } }, 'Görev listesini aç'))), row('Hesap', h('button', { class: 'btn kucuk', type: 'button', onclick: () => ctx.logout() }, 'Oyundan çık'))),
+    part('Çatışma', row('Hasar almak', h('label', { class: 'onay' }, hasar, 'Açık')), h('p', { class: 'alan-ipucu' }, 'Yalnız çatışma alanında geçerlidir. Kapalıyken sana kimse işlemez, sen de kimseyi vuramazsın.')),
+    h('section', { class: 'ay-bolum tam' }, h('h3', { class: 'tabela-yazi' }, 'Görünüm'), look.el));
+  const sync = () => syncs.forEach((f) => f()); sync(); const off = settings.on('change', sync);
+  return { el, refresh() { pikselYaz(); hasarYaz(); }, destroy: off };
+}

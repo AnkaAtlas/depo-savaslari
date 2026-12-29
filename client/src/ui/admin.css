@@ -1,0 +1,5 @@
+@import './css/base.css';
+@import './css/windows.css';
+@import './css/admin.css';
+body:has(>#admin){overflow:auto;background:var(--defter-k)}
+#admin{min-height:100vh}

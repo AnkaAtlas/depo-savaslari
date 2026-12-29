@@ -1,0 +1,4 @@
+# /etc/caddy/Caddyfile (kur.sh kendisi yazar). WebSocket ve HTTPS için ek ayar gerekmez.
+oyun.ornek.com {
+	reverse_proxy 127.0.0.1:3000
+}
