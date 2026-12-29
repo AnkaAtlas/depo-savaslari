@@ -48,6 +48,9 @@ if [ -n "$ALAN_ADI" ]; then
     if [ ! -s "$CF" ] || grep -qE '^[[:space:]]*root \* /usr/share/caddy' "$CF"; then echo "$SITE" > "$CF"; else printf '\n%s\n' "$SITE" >> "$CF"; fi
   fi
   systemctl enable -q caddy; systemctl restart caddy
+  # Çalışır görünmesi yetmez: 443 gerçekten dinleniyor mu
+  DINLIYOR=; for _ in $(seq 15); do if (exec 3<>/dev/tcp/127.0.0.1/443) 2>/dev/null; then DINLIYOR=1; break; fi; sleep 1; done
+  if [ -z "$DINLIYOR" ]; then echo "HTTPS açılmadı: Caddy 443 numaralı kapıyı dinlemiyor. Neden: journalctl -u caddy -n 50"; exit 1; fi
 fi
 
 for _ in $(seq 20); do curl -fs http://127.0.0.1:3000/api/info >/dev/null && break; sleep 1; done

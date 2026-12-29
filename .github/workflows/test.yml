@@ -42,6 +42,13 @@ jobs:
           sudo sha256sum -c /tmp/once
       - run: sudo journalctl -u depo-savaslari --no-pager | tail -20
         if: always()
+      - name: Caddy durumu
+        if: always()
+        run: |
+          command -v caddy; caddy version; apt-cache policy caddy | head -4
+          ls -l /etc/caddy; cat /etc/caddy/Caddyfile
+          systemctl cat caddy --no-pager; sudo ss -ltnp
+          sudo journalctl -u caddy --no-pager | tail -40
       - name: HTTPS vekilden erişim, kayıt ve yedek
         run: |
           curl -fsSk --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/info | tee /tmp/bilgi; echo
